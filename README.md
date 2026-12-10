@@ -92,7 +92,7 @@ python -m pip install pyinstaller
 python -m PyInstaller --noconfirm --clean tigo_portable.spec
 ```
 
-Resultado en `dist\TigoBusinessPortable.exe` (aprox. 250 MB). La primera vez
+Resultado en `dist\TigoBusinessPortable.exe` (aprox. 215 MB). La primera vez
 tarda unos segundos porque descomprime el motor en una carpeta temporal. Si
 Windows muestra un aviso de SmartScreen, hay que firmar el archivo con un
 certificado de codigo para evitarlo.
