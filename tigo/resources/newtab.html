@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nueva pestaña</title>
+<style>
+  :root {
+    --bg1: #071019;
+    --bg2: #0e2138;
+    --bg3: #1b1036;
+    --surface: rgba(255, 255, 255, 0.055);
+    --surface-strong: rgba(255, 255, 255, 0.10);
+    --border: rgba(150, 180, 210, 0.16);
+    --text: #eaf2fb;
+    --muted: #93a9bf;
+    --blue: #0a67c7;
+    --magenta: #e6007e;
+    --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+  body.light {
+    --bg1: #eef4fb;
+    --bg2: #dfeaf8;
+    --bg3: #f6ecf6;
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-strong: #ffffff;
+    --border: rgba(16, 32, 47, 0.10);
+    --text: #10202f;
+    --muted: #5d7288;
+    --shadow: 0 16px 34px rgba(16, 44, 74, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(10, 103, 199, 0.35), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(230, 0, 126, 0.18), transparent 55%),
+      linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    animation: fade 320ms ease;
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 26px 42px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--blue), var(--magenta));
+    box-shadow: 0 10px 24px rgba(10, 103, 199, 0.35);
+    font-weight: 800; font-size: 24px; color: #fff;
+  }
+  .brand-text b { display: block; font-size: 19px; letter-spacing: 0.5px; }
+  .brand-text span { font-size: 11px; letter-spacing: 4px; color: var(--muted); font-weight: 600; }
+  .clock { text-align: right; }
+  .clock .time { font-size: 30px; font-weight: 300; letter-spacing: 1px; }
+  .clock .date { font-size: 12.5px; color: var(--muted); text-transform: capitalize; }
+  main { flex: 1; width: 100%; max-width: 1020px; margin: 0 auto; padding: 6vh 32px 40px; }
+  .hero { text-align: center; margin-bottom: 34px; }
+  .hero h1 { font-size: 30px; font-weight: 600; margin: 0 0 22px; letter-spacing: -0.3px; }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #4da3ff, #e6007e);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .search {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 12px 20px;
+    max-width: 660px; margin: 0 auto;
+    box-shadow: var(--shadow);
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+  body.dark .search { background: rgba(10, 20, 32, 0.72); }
+  .search:focus-within { border-color: var(--blue); transform: translateY(-1px); }
+  .search svg { flex: none; opacity: 0.65; }
+  .search input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 16px; color: var(--text); padding: 4px 0;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .engine { font-size: 11px; color: var(--muted); border-left: 1px solid var(--border); padding-left: 12px; }
+  .section { margin-top: 38px; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; font-size: 12px; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--muted); font-weight: 600;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 12px; }
+  .tile {
+    position: relative; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px 10px 12px; text-align: center; cursor: pointer;
+    text-decoration: none; color: var(--text);
+    transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+  }
+  .tile:hover { transform: translateY(-3px); background: var(--surface-strong); border-color: var(--blue); }
+  .tile .badge {
+    width: 42px; height: 42px; margin: 0 auto 10px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(10,103,199,0.9), rgba(230,0,126,0.75));
+    display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff;
+    overflow: hidden;
+  }
+  .tile .badge img { width: 24px; height: 24px; border-radius: 6px; }
+  .tile .name { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile .remove {
+    position: absolute; top: 6px; right: 8px; border: none; background: transparent;
+    color: var(--muted); font-size: 14px; cursor: pointer; opacity: 0; transition: opacity 120ms;
+    padding: 2px 4px; border-radius: 6px;
+  }
+  .tile:hover .remove { opacity: 1; }
+  .tile .remove:hover { background: rgba(230, 0, 126, 0.2); color: #fff; }
+  .tile.add .badge { background: transparent; border: 1px dashed var(--border); font-size: 22px; color: var(--muted); }
+  .rows { display: flex; flex-direction: column; gap: 6px; }
+  .row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+    border-radius: 12px; text-decoration: none; color: var(--text);
+    border: 1px solid transparent; transition: background 140ms ease, border-color 140ms ease;
+  }
+  .row:hover { background: var(--surface); border-color: var(--border); }
+  .row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: none; }
+  .row .txt { overflow: hidden; }
+  .row .txt b { display: block; font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .txt span { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .row .go { margin-left: auto; color: var(--muted); font-size: 16px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  footer {
+    display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding: 20px 32px 26px; border-top: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.12);
+  }
+  body.light footer { background: rgba(255, 255, 255, 0.35); }
+  footer button {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-family: inherit;
+    transition: all 140ms ease;
+  }
+  footer button:hover { background: var(--surface-strong); color: var(--text); border-color: var(--border); }
+  .empty { color: var(--muted); font-size: 12.5px; padding: 8px 2px; }
+  .incognito-pill {
+    display: none; margin: 0 auto 18px; width: fit-content;
+    align-items: center; gap: 8px; font-size: 12.5px; color: #d9c4ff;
+    background: rgba(120, 80, 220, 0.18); border: 1px solid rgba(160, 120, 255, 0.35);
+    padding: 7px 14px; border-radius: 999px;
+  }
+  body.incognito .incognito-pill { display: flex; }
+  @media (max-width: 760px) {
+    header { padding: 18px 20px 0; }
+    main { padding: 26px 20px 30px; }
+    .two-col { grid-template-columns: 1fr; }
+    .clock .time { font-size: 22px; }
+  }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(150,170,190,0.35); border-radius: 5px; }
+</style>
+</head>
+<body class="dark">
+<header>
+  <div class="brand">
+    <div class="mark">T</div>
+    <div class="brand-text"><b>TIGO BUSINESS</b><span>NAVEGADOR</span></div>
+  </div>
+  <div class="clock">
+    <div class="time" id="clock">--:--</div>
+    <div class="date" id="date"></div>
+  </div>
+</header>
+
+<main>
+  <div class="incognito-pill">● Navegacion privada: no se guarda historial ni cookies</div>
+  <div class="hero">
+    <h1>Bienvenido a <em>TIGO BUSINESS</em></h1>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="text" placeholder="Buscar en la web o escribir una direccion" autocomplete="off" spellcheck="false" />
+      <span class="engine" id="engine">Google</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-head"><span>Accesos directos</span><span id="hint-shortcuts" style="text-transform:none;letter-spacing:0;">clic derecho en un acceso para quitarlo</span></div>
+    <div class="grid" id="shortcuts"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="section" style="margin-top:22px;">
+      <div class="section-head"><span>Marcadores</span></div>
+      <div class="rows" id="bookmarks"></div>
+    </section>
+    <section class="section" style="margin-top:22px;">
+      <div class="section-head"><span>Visitados recientemente</span></div>
+      <div class="rows" id="recent"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <button data-action="settings">⚙ Configuracion</button>
+  <button data-action="bookmarks">★ Marcadores</button>
+  <button data-action="history">◷ Historial</button>
+  <button data-action="downloads">↓ Descargas</button>
+  <button data-action="passwords">🔑 Contrasenas</button>
+  <button data-action="newtab">＋ Nueva pestana</button>
+</footer>
+
+<script>
+  let state = { searchName: "Google", shortcuts: [], recent: [], bookmarks: [] };
+
+  // Ordenes internas hacia la aplicacion. Se envian en el fragmento de la URL
+  // (tigo/...), que Chromium siempre entrega a Python y no abandona la pagina.
+  function call(command, params) {
+    const query = new URLSearchParams(params || {}).toString();
+    window.location.hash = "tigo/" + command + (query ? "?" + query : "");
+  }
+
+  window.tigoInit = function (data) {
+    state = Object.assign(state, data);
+    document.body.className = (data.theme === "light" ? "light" : "dark") + (data.incognito ? " incognito" : "");
+    document.getElementById("engine").textContent = data.searchName || "Google";
+    renderShortcuts();
+    renderRows("bookmarks", data.bookmarks, "Aun no hay marcadores. Usa la estrella de la barra de direcciones.");
+    renderRows("recent", data.recent, "Tu historial aparecera aqui.");
+  };
+
+  function openUrl(url) {
+    call("open", { url: url });
+  }
+
+  function renderShortcuts() {
+    const box = document.getElementById("shortcuts");
+    box.innerHTML = "";
+    (state.shortcuts || []).forEach(function (item) {
+      const a = document.createElement("a");
+      a.className = "tile";
+      a.href = "#";
+      a.title = item.url;
+      const domain = domainOf(item.url);
+      a.innerHTML =
+        '<button class="remove" title="Quitar acceso">×</button>' +
+        '<div class="badge">' + initial(item.name) +
+        '<img src="https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(domain) +
+        '" onerror="this.remove()" alt="" /></div>' +
+        '<div class="name"></div>';
+      a.querySelector(".name").textContent = item.name;
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        openUrl(item.url);
+      });
+      a.querySelector(".remove").addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        call("removeshortcut", { url: item.url });
+      });
+      box.appendChild(a);
+    });
+    const add = document.createElement("a");
+    add.className = "tile add";
+    add.href = "#";
+    add.innerHTML = '<div class="badge">+</div><div class="name">Agregar</div>';
+    add.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      const name = prompt("Nombre del acceso directo:");
+      if (!name) { return; }
+      let url = prompt("Direccion (ejemplo: https://www.tigo.com):", "https://");
+      if (!url) { return; }
+      if (!/^https?:\/\//i.test(url)) { url = "https://" + url; }
+      call("addshortcut", { name: name, url: url });
+    });
+    box.appendChild(add);
+  }
+
+  function renderRows(id, items, emptyText) {
+    const box = document.getElementById(id);
+    box.innerHTML = "";
+    if (!items || !items.length) {
+      const p = document.createElement("div");
+      p.className = "empty";
+      p.textContent = emptyText;
+      box.appendChild(p);
+      return;
+    }
+    items.forEach(function (item) {
+      const a = document.createElement("a");
+      a.className = "row";
+      a.href = "#";
+      a.title = item.url;
+      const txt = document.createElement("div");
+      txt.className = "txt";
+      const b = document.createElement("b");
+      b.textContent = item.title || item.url;
+      const span = document.createElement("span");
+      span.textContent = prettyUrl(item.url);
+      txt.appendChild(b);
+      txt.appendChild(span);
+      const dot = document.createElement("div");
+      dot.className = "dot";
+      const go = document.createElement("div");
+      go.className = "go";
+      go.textContent = "›";
+      a.appendChild(dot);
+      a.appendChild(txt);
+      a.appendChild(go);
+      a.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        openUrl(item.url);
+      });
+      box.appendChild(a);
+    });
+  }
+
+  function initial(name) {
+    return (name || "?").trim().charAt(0).toUpperCase();
+  }
+
+  function domainOf(url) {
+    try { return new URL(url).hostname; } catch (e) { return url; }
+  }
+
+  function prettyUrl(url) {
+    try {
+      const u = new URL(url);
+      const path = u.pathname === "/" ? "" : u.pathname;
+      return (u.hostname + path).slice(0, 70);
+    } catch (e) { return url; }
+  }
+
+  function tick() {
+    const now = new Date();
+    document.getElementById("clock").textContent =
+      now.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("date").textContent =
+      now.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  setInterval(tick, 15000);
+  tick();
+
+  const input = document.getElementById("q");
+  function submit() {
+    const value = input.value.trim();
+    if (!value) { return; }
+    call("search", { q: value });
+  }
+  input.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") { submit(); }
+  });
+  input.focus();
+
+  document.querySelectorAll("footer button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      call("action", { name: button.dataset.action });
+    });
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "l") {
+      ev.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TIGO BUSINESS — Navegador de escritorio con motor Chromium</title>
+<meta name="description" content="TIGO BUSINESS es un navegador de escritorio real para Windows 10 y 11, basado en Qt WebEngine (Chromium). Pestañas, marcadores, historial, descargas, bloqueador de anuncios y modo incógnito." />
+<meta name="theme-color" content="#0a67c7" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a67c7'/%3E%3Cstop offset='1' stop-color='%23e6007e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='46' font-family='Segoe UI,Arial' font-size='36' font-weight='700' fill='%23fff' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --blue: #0a67c7;
+    --blue-soft: #2f8bea;
+    --magenta: #e6007e;
+    --bg: #060d16;
+    --bg-2: #0b1626;
+    --surface: rgba(255, 255, 255, 0.045);
+    --border: rgba(150, 180, 210, 0.16);
+    --text: #eaf2fb;
+    --muted: #96acc2;
+    --radius: 18px;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1100px 620px at 8% -10%, rgba(10, 103, 199, 0.38), transparent 62%),
+      radial-gradient(900px 520px at 100% 0%, rgba(230, 0, 126, 0.20), transparent 58%),
+      linear-gradient(165deg, var(--bg), var(--bg-2) 60%, #100a1d);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1140px, 92vw); margin: 0 auto; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; letter-spacing: .4px; color: #bcd3ea;
+    background: rgba(10, 103, 199, 0.16); border: 1px solid rgba(88, 158, 235, 0.35);
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: #39c389; display: inline-block; }
+
+  /* ---------------------------------------------------------------- nav */
+  header.nav {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(6, 13, 22, 0.72);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; gap: 26px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--blue), var(--magenta));
+    font-weight: 800; font-size: 21px; color: #fff;
+    box-shadow: 0 8px 22px rgba(10, 103, 199, .38);
+  }
+  .brand b { font-size: 16px; letter-spacing: .6px; }
+  .brand span { display: block; font-size: 9.5px; letter-spacing: 3.4px; color: var(--muted); font-weight: 600; }
+  nav.links { display: flex; gap: 22px; margin-left: auto; font-size: 13.5px; color: var(--muted); }
+  nav.links a:hover { color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 11px 20px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    transition: transform .14s ease, background .14s ease, border-color .14s ease;
+    cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-2px); background: rgba(255,255,255,.09); border-color: rgba(150,180,210,.3); }
+  .btn.primary { background: linear-gradient(135deg, var(--blue), #2f8bea); border-color: transparent; box-shadow: 0 12px 30px rgba(10,103,199,.35); }
+  .btn.primary:hover { background: linear-gradient(135deg, #0b71d8, #3f97f0); }
+  .btn.ghost { background: transparent; }
+
+  /* --------------------------------------------------------------- hero */
+  .hero { padding: 70px 0 40px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 46px; align-items: center; }
+  .hero h1 { font-size: clamp(34px, 4.4vw, 56px); line-height: 1.06; margin: 18px 0 18px; letter-spacing: -1.2px; }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #57a9ff, #e6007e);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead { font-size: 17px; color: #c3d5e6; max-width: 540px; margin: 0 0 26px; }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; font-size: 12.5px; color: var(--muted); }
+  .hero .meta b { color: var(--text); font-weight: 600; }
+
+  /* -------------------------------------------------------------- mockup */
+  .mockup {
+    border-radius: var(--radius); overflow: hidden; background: #0c1622;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    transform: perspective(1400px) rotateY(-6deg) rotateX(2deg);
+  }
+  .mock-bar { display: flex; align-items: center; gap: 8px; padding: 11px 14px; background: #101c2a; border-bottom: 1px solid var(--border); }
+  .mock-dot { width: 9px; height: 9px; border-radius: 50%; background: #31465c; }
+  .mock-url {
+    flex: 1; margin-left: 8px; font-size: 11px; color: #7f95ab;
+    background: #17263a; border: 1px solid #22344a; border-radius: 999px; padding: 5px 12px;
+  }
+  .mock-tabs { display: flex; gap: 6px; padding: 8px 12px 0; background: #101c2a; }
+  .mock-tab {
+    font-size: 10.5px; color: #8fa3b8; padding: 6px 14px; border-radius: 8px 8px 0 0;
+    background: #17263a;
+  }
+  .mock-tab.active { background: #0c1622; color: #eaf2fb; border-top: 2px solid var(--blue); }
+  .mock-body {
+    padding: 30px 26px 34px;
+    background:
+      radial-gradient(500px 260px at 12% -20%, rgba(10,103,199,.28), transparent 62%),
+      radial-gradient(420px 220px at 100% 0%, rgba(230,0,126,.15), transparent 58%),
+      linear-gradient(160deg, #0a1524, #101a30 60%, #1a0f30);
+  }
+  .mock-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .mock-logo .mark { width: 28px; height: 28px; border-radius: 9px; font-size: 15px; }
+  .mock-logo b { font-size: 13px; letter-spacing: .5px; }
+  .mock-logo span { display: block; font-size: 7.5px; letter-spacing: 2.6px; color: #8fa3b8; }
+  .mock-title { text-align: center; font-size: 18px; margin: 6px 0 16px; color: #dce9f7; }
+  .mock-title em { font-style: normal; background: linear-gradient(90deg,#57a9ff,#e6007e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .mock-search {
+    display: flex; align-items: center; gap: 8px; max-width: 400px; margin: 0 auto 22px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--border); border-radius: 999px;
+    padding: 9px 16px; font-size: 10.5px; color: #97acc2;
+  }
+  .mock-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; max-width: 460px; margin: 0 auto; }
+  .mock-tile { background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 11px; padding: 10px 4px 7px; text-align: center; }
+  .mock-tile i {
+    display: grid; place-items: center; width: 22px; height: 22px; margin: 0 auto 6px;
+    border-radius: 6px; font-style: normal; font-size: 10px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--blue), var(--magenta));
+  }
+  .mock-tile span { font-size: 7.5px; color: #c4d4e4; }
+  .hero-shot { margin-top: 8px; }
+  .float {
+    position: absolute; right: 8%; top: 24%;
+    background: rgba(12, 22, 34, .92); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 16px; font-size: 12px; color: #b8cce0;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px;
+  }
+  .float b { color: #fff; }
+
+  /* ------------------------------------------------------------ sections */
+  section { padding: 64px 0; }
+  .section-head { max-width: 680px; margin-bottom: 34px; }
+  .kicker { font-size: 11.5px; letter-spacing: 2.6px; text-transform: uppercase; color: var(--blue-soft); font-weight: 700; }
+  h2 { font-size: clamp(26px, 3vw, 36px); margin: 10px 0 12px; letter-spacing: -.6px; }
+  .section-head p { color: var(--muted); margin: 0; font-size: 15px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; transition: transform .16s ease, border-color .16s ease, background .16s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(88, 158, 235, .45); background: rgba(255,255,255,.07); }
+  .card .ico {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(10, 103, 199, .18); border: 1px solid rgba(88, 158, 235, .3);
+    font-size: 20px; margin-bottom: 14px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+  /* -------------------------------------------------------------- shots */
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .shot { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #0c1622; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot figcaption { padding: 10px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); }
+
+  /* ----------------------------------------------------------- install */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; }
+  .panel h3 { margin: 0 0 12px; font-size: 17px; }
+  .steps { counter-reset: step; list-style: none; margin: 0; padding: 0; }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 18px 40px; font-size: 14px; color: #c6d7e8; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: -2px;
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(10,103,199,.2); border: 1px solid rgba(88,158,235,.4);
+    font-size: 12px; font-weight: 700; color: #9cc6f2;
+  }
+  .steps li b { color: #fff; }
+  pre {
+    background: #0a1421; border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; overflow-x: auto; font-size: 12.5px; color: #cfe0f0; margin: 14px 0 0;
+    font-family: "Cascadia Code", Consolas, monospace;
+  }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: .92em; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+  .note b { color: #ffcf8a; }
+
+  table.specs { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.specs th, table.specs td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+  table.specs th { color: var(--muted); font-weight: 600; width: 42%; }
+  table.specs td { color: #dce8f4; }
+
+  /* ------------------------------------------------------------- footer */
+  footer { border-top: 1px solid var(--border); padding: 34px 0 46px; margin-top: 20px; }
+  .foot { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+  .foot .brand b { font-size: 14px; }
+  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot-links a:hover { color: var(--text); }
+
+  @media (max-width: 940px) {
+    .hero { grid-template-columns: 1fr; padding-top: 44px; }
+    .mockup { transform: none; margin-top: 10px; }
+    .shots, .split { grid-template-columns: 1fr; }
+    nav.links { display: none; }
+    .float { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <div class="mark">T</div>
+      <div><b>TIGO BUSINESS</b><span>NAVEGADOR</span></div>
+    </a>
+    <nav class="links">
+      <a href="#funciones">Funciones</a>
+      <a href="#capturas">Capturas</a>
+      <a href="#instalar">Instalación</a>
+      <a href="#seguridad">Seguridad</a>
+    </nav>
+    <a class="btn primary" href="https://github.com/ManuProgra1/tigo-business" target="_blank" rel="noopener">Ver en GitHub</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <span class="pill"><i></i> Motor Chromium real · Windows 10 y 11</span>
+      <h1>Un navegador de escritorio para el <em>trabajo diario</em></h1>
+      <p class="lead">
+        TIGO BUSINESS es una aplicación independiente construida con Python y Qt WebEngine.
+        Abre YouTube, Gmail, Google, Facebook y WhatsApp Web con HTML5, JavaScript moderno,
+        video, cookies y sesiones reales.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#instalar">Cómo instalarlo</a>
+        <a class="btn" href="https://github.com/ManuProgra1/tigo-business" target="_blank" rel="noopener">Descargar código</a>
+      </div>
+      <div class="meta">
+        <span><b>Chromium</b> integrado</span>
+        <span><b>6</b> accesos directos</span>
+        <span><b>30+</b> funciones</span>
+        <span><b>0</b> datos enviados a servidores propios</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="mockup" aria-hidden="true">
+        <div class="mock-bar">
+          <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+          <div class="mock-url">https://www.youtube.com/</div>
+        </div>
+        <div class="mock-tabs">
+          <div class="mock-tab active">Nueva pestaña</div>
+          <div class="mock-tab">YouTube</div>
+        </div>
+        <div class="mock-body">
+          <div class="mock-logo">
+            <div class="mark">T</div>
+            <div><b>TIGO BUSINESS</b><span>NAVEGADOR</span></div>
+          </div>
+          <div class="mock-title">Bienvenido a <em>TIGO BUSINESS</em></div>
+          <div class="mock-search">⌕ Buscar en la web o escribir una dirección</div>
+          <div class="mock-grid">
+            <div class="mock-tile"><i>G</i><span>Google</span></div>
+            <div class="mock-tile"><i>Y</i><span>YouTube</span></div>
+            <div class="mock-tile"><i>G</i><span>Gmail</span></div>
+            <div class="mock-tile"><i>W</i><span>WhatsApp</span></div>
+            <div class="mock-tile"><i>F</i><span>Facebook</span></div>
+            <div class="mock-tile"><i>M</i><span>Office</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="funciones">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Funciones reales</div>
+        <h2>Todo lo que un navegador moderno necesita</h2>
+        <p>Cada botón ejecuta su función en el motor Chromium. No hay pantallas simuladas ni botones decorativos.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico">🗂</div>
+          <h3>Pestañas completas</h3>
+          <p>Crear, cerrar, cambiar, duplicar y restaurar pestañas cerradas. Título y favicon reales de cada página.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🔎</div>
+          <h3>Barra de direcciones</h3>
+          <p>Búsqueda en Google, Bing, DuckDuckGo o Brave, autocompletado con historial y marcadores, atrás, adelante y recarga.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⭐</div>
+          <h3>Marcadores con carpetas</h3>
+          <p>Guarda favoritos, organízalos en carpetas, edítalos y accede desde la barra de marcadores.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🕘</div>
+          <h3>Historial en SQLite</h3>
+          <p>Busca páginas visitadas, elimina registros sueltos o borra todo el historial cuando quieras.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⬇</div>
+          <h3>Descargas</h3>
+          <p>Progreso, tamaño, pausa, reanudar y cancelar. Abre el archivo o la carpeta de descargas.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🛡</div>
+          <h3>Privacidad</h3>
+          <p>Bloqueador de anuncios y rastreadores, señal DNT, políticas de cookies, gestor de permisos y modo incógnito.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🔑</div>
+          <h3>Contraseñas cifradas</h3>
+          <p>Administrador con cifrado DPAPI de Windows y relleno de credenciales en la página activa.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🎨</div>
+          <h3>Tema claro y oscuro</h3>
+          <p>Interfaz con colores corporativos, animaciones suaves y página de inicio personalizable.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⌨</div>
+          <h3>Atajos de teclado</h3>
+          <p>Ctrl+T, Ctrl+W, Ctrl+Shift+T, Ctrl+D, Ctrl+H, Ctrl+J, zoom, pantalla completa e impresión.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="capturas">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Interfaz</div>
+        <h2>Página de inicio propia</h2>
+        <p>Buscador central, reloj, accesos directos, marcadores y páginas recientes, en tema oscuro y claro.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <img src="img/newtab-dark.png" alt="TIGO BUSINESS con tema oscuro y accesos directos" loading="lazy" />
+          <figcaption>Tema oscuro con Google, YouTube, Gmail, WhatsApp Web, Facebook y Microsoft 365.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/newtab-light.png" alt="TIGO BUSINESS con tema claro" loading="lazy" />
+          <figcaption>Tema claro, la misma estructura y los mismos datos del usuario.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Instalación</div>
+        <h2>Ejecútalo en tu equipo</h2>
+        <p>Necesitas Windows 10 u 11 de 64 bits y Python 3.10 o posterior.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3>Desde el código fuente</h3>
+          <ol class="steps">
+            <li>Descarga o clona el repositorio.</li>
+            <li>Instala las dependencias del proyecto.</li>
+            <li>Abre el navegador con <b>iniciar.bat</b> o con el comando de abajo.</li>
+          </ol>
+          <pre>git clone https://github.com/ManuProgra1/tigo-business.git
+cd tigo-business
+python -m pip install -r requirements.txt
+python main.py</pre>
+          <p class="note">Doble clic en <b>iniciar.bat</b> hace los dos últimos pasos por ti.</p>
+        </div>
+        <div class="panel">
+          <h3>Crear tu propio .EXE</h3>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">
+            El proyecto incluye la receta de PyInstaller y un script de compilación.
+          </p>
+          <pre>build_exe.bat</pre>
+          <p class="note">
+            Resultado: <b>dist\TigoBusiness\TigoBusiness.exe</b> con el motor Chromium incluido.
+            <br /><br />
+            <b>Aviso:</b> un ejecutable sin firma de código puede ser bloqueado por
+            Smart App Control o SmartScreen. Para distribuirlo a clientes hay que firmarlo
+            con un certificado.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="seguridad">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="section-head" style="margin-bottom:18px;">
+            <div class="kicker">Seguridad</div>
+            <h2>Los datos se quedan en tu equipo</h2>
+            <p>
+              TIGO BUSINESS no recopila información personal. Los ajustes, el historial,
+              los marcadores, las contraseñas y el perfil del motor viven en la carpeta del
+              usuario, en <code>%LOCALAPPDATA%\TigoBusiness</code>.
+            </p>
+          </div>
+          <ul class="steps">
+            <li>Validación de certificados HTTPS del motor Chromium, sin desactivar sus protecciones.</li>
+            <li>Contraseñas cifradas con DPAPI: solo tu cuenta de Windows puede abrirlas.</li>
+            <li>Modo incógnito con perfil sin escritura en disco.</li>
+            <li>Permisos por sitio para cámara, micrófono, ubicación, notificaciones y portapapeles.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Ficha técnica</h3>
+          <table class="specs">
+            <tr><th>Lenguaje</th><td>Python 3.12</td></tr>
+            <tr><th>Interfaz</th><td>PySide6 (Qt 6)</td></tr>
+            <tr><th>Motor</th><td>Qt WebEngine / Chromium 6.12</td></tr>
+            <tr><th>Datos</th><td>JSON + SQLite + perfil Chromium</td></tr>
+            <tr><th>Empaquetado</th><td>PyInstaller (carpeta portable)</td></tr>
+            <tr><th>Sistema</th><td>Windows 10 y 11 de 64 bits</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top">
+      <div class="mark">T</div>
+      <div><b>TIGO BUSINESS</b><span>NAVEGADOR</span></div>
+    </a>
+    <div class="foot-links">
+      <a href="https://github.com/ManuProgra1/tigo-business" target="_blank" rel="noopener">Repositorio</a>
+      <a href="https://github.com/ManuProgra1/tigo-business/blob/main/README.md" target="_blank" rel="noopener">Documentación</a>
+      <a href="https://github.com/ManuProgra1/tigo-business/issues" target="_blank" rel="noopener">Soporte</a>
+    </div>
+    <div>Proyecto de escritorio · sin recolección de datos</div>
+  </div>
+</footer>
+
+</body>
+</html>
