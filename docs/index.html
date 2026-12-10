@@ -224,7 +224,7 @@
       <a href="#instalar">Instalación</a>
       <a href="#seguridad">Seguridad</a>
     </nav>
-    <a class="btn primary" href="https://github.com/ManuProgra1/tigo-business" target="_blank" rel="noopener">Ver en GitHub</a>
+    <a class="btn primary" href="https://github.com/ManuProgra1/tigo-business/releases/latest">⤓ Descargar</a>
   </div>
 </header>
 
@@ -239,9 +239,13 @@
         video, cookies y sesiones reales.
       </p>
       <div class="actions">
-        <a class="btn primary" href="#instalar">Cómo instalarlo</a>
-        <a class="btn" href="https://github.com/ManuProgra1/tigo-business" target="_blank" rel="noopener">Descargar código</a>
+        <a class="btn primary" href="https://github.com/ManuProgra1/tigo-business/releases/latest">⤓ Descargar para Windows</a>
+        <a class="btn" href="https://github.com/ManuProgra1/tigo-business" target="_blank" rel="noopener">Ver el código</a>
       </div>
+      <p class="note" style="max-width:560px;">
+        Un solo archivo <b>.exe</b> portable. No hace falta instalar Python.
+        Descarga, doble clic y listo.
+      </p>
       <div class="meta">
         <span><b>Chromium</b> integrado</span>
         <span><b>6</b> accesos directos</span>
@@ -362,8 +366,38 @@
       <div class="section-head">
         <div class="kicker">Instalación</div>
         <h2>Ejecútalo en tu equipo</h2>
-        <p>Necesitas Windows 10 u 11 de 64 bits y Python 3.10 o posterior.</p>
+        <p>Dos caminos: descargar el ejecutable portable o abrir el código fuente.</p>
       </div>
+
+      <div class="panel" style="margin-bottom:18px;border-color:rgba(88,158,235,.45);">
+        <h3>Opción rápida: archivo portable, sin instalar nada</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin:0 0 10px;">
+          Un único <code>TigoBusinessPortable.exe</code> con el motor Chromium dentro.
+          No requiere Python ni instalador. Windows 10 u 11 de 64 bits.
+        </p>
+        <a class="btn primary" href="https://github.com/ManuProgra1/tigo-business/releases/latest">
+          ⤓ Ir a la descarga
+        </a>
+        <ol class="steps" style="margin-top:18px;">
+          <li>Descarga el archivo desde la sección <b>Releases</b> del repositorio.</li>
+          <li>Guárdalo en cualquier carpeta y haz doble clic para abrir el navegador.</li>
+          <li>Si Windows muestra un aviso, pulsa <b>Más información → Ejecutar de todas formas</b>. El archivo no está firmado con un certificado de código.</li>
+        </ol>
+        <p class="note">
+          Pesa alrededor de 250 MB y tarda unos segundos en abrirse la primera vez,
+          porque descomprime el motor en una carpeta temporal.
+        </p>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <h3>¿Por qué no se abre desde esta página?</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin:0;">
+          Un navegador web no puede iniciar un programa de escritorio desde un enlace.
+          El navegador real necesita su motor Chromium en el equipo, y eso solo ocurre
+          al descargar el ejecutable. Esta página es la presentación y el punto de descarga.
+        </p>
+      </div>
+
       <div class="split">
         <div class="panel">
           <h3>Desde el código fuente</h3>

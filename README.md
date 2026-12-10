@@ -82,6 +82,25 @@ set QTWEBENGINE_CHROMIUM_FLAGS=--enable-features=VaapiVideoDecoder
 python main.py
 ```
 
+## 4b. Version portable (sin instalar Python)
+
+El proyecto genera un unico ejecutable `TigoBusinessPortable.exe` con el motor
+Chromium dentro. Se abre con doble clic y no necesita Python ni instalador.
+
+```bat
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --clean tigo_portable.spec
+```
+
+Resultado en `dist\TigoBusinessPortable.exe` (aprox. 250 MB). La primera vez
+tarda unos segundos porque descomprime el motor en una carpeta temporal. Si
+Windows muestra un aviso de SmartScreen, hay que firmar el archivo con un
+certificado de codigo para evitarlo.
+
+Nota: GitHub Pages solo publica la pagina de presentacion. Un sitio web no puede
+abrir un programa de escritorio, por eso el navegador se descarga desde la
+seccion Releases del repositorio.
+
 ## 5. Compilar como .EXE
 
 ```bat
